@@ -3,6 +3,8 @@
 // transparent so the game can show through. Alt+Tab to the window itself and there is nothing behind it: black.
 // Fix: a few seconds after the game starts (the window is behind the game, so nobody sees it) go back to the page you
 // were on before, so it is already drawn when you Alt+Tab back. Also on window focus, as a fallback.
+// The page takes the place of the transparent one in the Back history; when it was only added on top, going Back from a game
+// page ended on the transparent page: an empty screen.
 const BPM_RUNNING_PAGE = "/apprunning";
 const BPM_MIN_RUNNING_MS = 3000;
 
@@ -25,7 +27,7 @@ function watchBpmReturn(doc) {
         // leave the transparent page early, while the game is in front, so the page is already drawn when you Alt+Tab back
         else if (leftFor !== runningSince && Date.now() - runningSince >= BPM_MIN_RUNNING_MS) {
           leftFor = runningSince;
-          inst.m_history.push(lastPage);
+          inst.m_history.replace(lastPage); // replace, not push: Back must never land on the transparent page
         }
       } else {
         runningSince = 0;
@@ -38,7 +40,7 @@ function watchBpmReturn(doc) {
   const leaveRunningPage = () => {
     try {
       track();
-      if (running() && runningSince && Date.now() - runningSince >= BPM_MIN_RUNNING_MS) inst.m_history.push(lastPage);
+      if (running() && runningSince && Date.now() - runningSince >= BPM_MIN_RUNNING_MS) inst.m_history.replace(lastPage);
     } catch (e) {
       console.warn(TAG, "bpm-return", e);
     }

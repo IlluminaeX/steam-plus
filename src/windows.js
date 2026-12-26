@@ -1,6 +1,6 @@
 // Shared helper: every Steam UI window that has a document (main window, Big Picture, pop-outs).
 const w = window;
-const TAG = "[functional-steam]";
+const TAG = "[steam-plus]";
 
 // Steam's Settings window is a popup (not in SteamUIWindows). Found by its page-list column, whose class name is not hashed.
 function settingsWindows() {
@@ -26,4 +26,19 @@ function steamWindows() {
   return instances
     .filter((instance) => instance?.m_BrowserWindow?.document)
     .map((instance) => ({ key: instance, doc: instance.m_BrowserWindow.document }));
+}
+
+// Every other Steam window with a page: pop-outs, the in-game overlay and its own windows.
+function popupWindows() {
+  const known = new Set(steamWindows().map((s) => s.doc));
+  const overlays = [...(w.SteamUIStore?.m_WindowStore?.OverlayWindows ?? [])].map((i) => [i, i?.m_BrowserWindow]);
+  const popups = [...(w.g_PopupManager?.m_mapPopups ?? [])].map(([, popup]) => [popup, popup?.m_popup]);
+  const out = [];
+  for (const [key, win] of [...overlays, ...popups]) {
+    const doc = win?.document;
+    if (!doc?.body || known.has(doc)) continue;
+    known.add(doc);
+    out.push({ key, doc });
+  }
+  return out;
 }

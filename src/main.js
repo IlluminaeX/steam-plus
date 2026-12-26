@@ -1,15 +1,18 @@
 // Entry point. Every fix is a feature file in src/ that exposes start(doc) -> stop(); add it to FEATURES below
 // (and to the file list in build.mjs). Each Steam window gets every feature once; a window that was recreated
 // (new document) gets them again.
-const FEATURES = [watchLabels, watchUrlBar, watchBpmReturn, watchBpmSettingsSearch, watchBpmSearchButton, watchBpmKeyboardWidth, watchControllerBattery];
+const FEATURES = [watchLabels, watchUrlBar, watchBpmReturn, watchMouseBack, watchBpmSettingsSearch, watchBpmSearchButton, watchBpmKeyboardWidth, watchControllerBattery, watchCollectionsMenu, watchBpmFocus, watchCursor, watchOverlayScale, watchGlobalStats, watchUnlocker];
 const SETTINGS_FEATURES = [watchSettingsSearch]; // only for Steam's Settings window
+const POPUP_FEATURES = [watchGlobalStats]; // every other pop-out window
 
 const watching = new Map(); // window instance -> { doc, stops: [] }
 let timer;
+let stopSync, stopPointer;
 
 function attachWindows() {
   attach(steamWindows(), FEATURES);
   attach(settingsWindows(), SETTINGS_FEATURES);
+  attach(popupWindows(), POPUP_FEATURES);
 }
 
 // Attach each feature to each listed window, and forget windows (of this kind) that are gone.
@@ -49,17 +52,25 @@ function start() {
       console.warn(TAG, e);
     }
   }, 1000);
+  stopSync = startGoldbergSync(); // once for the whole client, not per window
+  stopPointer = startGamePointer();
 }
 
 function stop() {
   if (timer) clearInterval(timer);
+  stopSync?.();
+  stopPointer?.();
   for (const entry of watching.values()) entry.stops.forEach((stop) => stop());
   watching.clear();
 }
 
 exports.default = async function () {
-  if (w.__functionalSteamStop) w.__functionalSteamStop(); // plugin reloaded: drop the old instance first
-  w.__functionalSteamStop = stop;
+  w.__functionalSteamStop?.(); // the plugin under its old name, if that one started first
+  delete w.__functionalSteamStop;
+  w.__steamPlusStop?.(); // plugin reloaded: drop the old instance first
+  w.__steamPlusStop = stop;
   start();
+  turnOldPluginOff();
   console.log(TAG, "started");
+  return settingsPage();
 };

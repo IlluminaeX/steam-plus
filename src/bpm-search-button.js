@@ -12,7 +12,7 @@ function bpmTriangleGlyph(doc) {
   // face-button icons Steam really uses: shared_button_a/b/x/y (no controller), ps_button_x (cross) / circle / square / triangle (PlayStation)
   const re = /^(.*\/)([a-z0-9]+?)_((?:color_)?button_)(?:a|b|x|y|circle|square|triangle)\.svg$/;
   for (const img of doc?.querySelectorAll('img[src*="steaminputglyphs"][src*="_button_"]') ?? []) {
-    if (img.closest(`[${BSB_HINT}]`)) continue; // not our own icon
+    if (img.closest(`[${BSB_HINT}]`) || img.closest(".bss-field")) continue; // not our own icon
     const m = re.exec(img.getAttribute("src") || "");
     if (m) return `${m[1]}${m[2]}_${m[3]}${/^ps/.test(m[2]) ? "triangle" : "y"}.svg`;
   }
@@ -88,7 +88,7 @@ function watchBpmSearchButton(doc) {
     if (!wanted) { restoreMoved(); return have?.remove(); }
     if (topSearch()) { // Steam's own Y action (Sort by) now lives on R3: show that on its footer hint
       for (const img of doc.querySelectorAll('img[src*="steaminputglyphs"]')) {
-        if (img.closest(`[${BSB_HINT}]`)) continue;
+        if (img.closest(`[${BSB_HINT}]`) || img.closest(".bss-field")) continue; // our own icons
         if (movedHints.has(img)) { if (img.getAttribute("src") !== BSB_R3_GLYPH) img.src = BSB_R3_GLYPH; continue; } // Steam re-rendered it
         const label = img.getAttribute("aria-label") || "";
         if (label === "Y Button" || /_button_(?:y|triangle)\.svg$/.test(img.getAttribute("src") || "")) {

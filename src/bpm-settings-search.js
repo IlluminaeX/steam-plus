@@ -25,6 +25,10 @@ const BSS_CSS = `
 .bss-item .bss-p { font-size: 12px; opacity: .6; margin-top: 2px; }
 .bss-note { padding: 8px 10px; font-size: 13px; opacity: .7; }
 @keyframes bss-flash { 0%, 60% { box-shadow: 0 0 0 2px rgba(255,214,102,.9); background: rgba(255,214,102,.14); } 100% { box-shadow: 0 0 0 2px rgba(255,214,102,0); background: transparent; } }
+/* Steam keeps the selected row clear of its footer, but the search box already ends the list above it: with that space left in,
+   the list stopped three rows early, and pressing a low row with the mouse scrolled it away before the click landed */
+[data-sp-list] { scroll-padding-bottom: 0 !important; }
+[data-sp-list] > * { scroll-margin-bottom: 4px !important; }
 .bss-hit { border-radius: 6px; animation: bss-flash 2.2s ease-out 1; }
 `;
 
@@ -71,6 +75,19 @@ function watchBpmSettingsSearch(doc) {
     const results = doc.createElement("div");
     results.className = "bss-results";
     col.append(box, results);
+
+    list.setAttribute("data-sp-list", ""); // an attribute: React rewrites the class list
+    // selecting a half-visible row scrolls the list between press and release, and the browser then sees no click: do it ourselves
+    let pressed = null;
+    const onDown = (e) => { pressed = e.button === 0 ? { row: [...list.children].find((r) => r.contains(e.target)), top: list.scrollTop, y: e.clientY } : null; };
+    const onUp = (e) => {
+      const p = pressed;
+      pressed = null;
+      if (!p?.row || list.scrollTop === p.top || p.row.contains(e.target) || Math.abs(e.clientY - p.y) > 6) return;
+      p.row.click();
+    };
+    list.addEventListener("mousedown", onDown, true);
+    doc.addEventListener("mouseup", onUp, true);
 
     let stopped = false;
     const navItems = () => [...list.children].filter((el) => el.textContent.trim());
@@ -217,6 +234,9 @@ function watchBpmSettingsSearch(doc) {
       win.clearInterval(kbTimer);
       closeKeyboard();
       col.classList.remove("bss-kb");
+      list.removeAttribute("data-sp-list");
+      list.removeEventListener("mousedown", onDown, true);
+      doc.removeEventListener("mouseup", onUp, true);
       doc.removeEventListener("keydown", onKey, true);
       col.classList.remove("bss-searching");
       list.style.display = "";
