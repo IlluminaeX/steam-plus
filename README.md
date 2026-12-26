@@ -19,6 +19,8 @@ A [Millennium](https://steambrew.app) plugin for Steam. One plugin, many small f
 11. **In-game overlay size:** follows the Big Picture UI scale, also when you change it during a game and when the game was started from the desktop.
 12. **Big Picture:** no more blank page when you open a game and go back, or when you leave a store page with the back button of your mouse, and the last rows of the Settings list can be clicked and reached with a controller.
 13. **Achievement pages:** a "Hide global stats" switch that hides how many players have each achievement (moved here from the Vintage Fog theme).
+14. **Reloading Steam's interface:** no more "Save As" window (for a file such as "PS5") and missing Steam window after a theme or plugin change, when you had used Big Picture before.
+15. **Leaving Big Picture:** the desktop window no longer shows Big Picture's library page sometimes (a workaround for [a Millennium bug](https://github.com/SteamClientHomebrew/Millennium/issues/1073), until it is fixed there).
 
 ## Extras
 

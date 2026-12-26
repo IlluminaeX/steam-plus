@@ -2390,6 +2390,80 @@ function startGamePointer() {
   return () => { clearInterval(timer); if (active) callBackend("PointerStop"); };
 }
 
+// Fix 18: reloading Steam's interface (Millennium does it after a theme or plugin change) could open a "Save As" window for a
+// file named after a Big Picture page, such as "PS5", and leave Steam without an interface. Big Picture writes its page into the
+// address of Steam's hidden main page (/routes/library/tab/PS5) and it stays there afterwards. A reload loads that address, which
+// is served as a file to download instead of a page. So the address goes back to the start page before that can happen.
+function startReloadGuard() {
+  const loaded = performance.getEntriesByType("navigation")[0]?.name ?? "";
+  const startPage = loaded.includes("/index.html") ? loaded : new URL("/index.html", location.origin).href;
+  const reset = () => { if (location.pathname.startsWith("/routes/")) history.replaceState(history.state, "", startPage); };
+
+  // Big Picture (and its in-game overlay) uses the address for its own Back: only when neither is there
+  const timer = setInterval(() => {
+    const store = w.SteamUIStore;
+    const windows = store?.m_WindowStore;
+    if (!windows || windows.GamepadUIMainWindowInstance || store.RunningApps?.length || !windows.MainWindowInstance) return;
+    reset();
+  }, 1000);
+
+  // a reload asked for at any other moment, also in Big Picture
+  const browser = w.SteamClient?.Browser;
+  const original = browser?.RestartJSContext;
+  const guarded = function (...args) {
+    try { reset(); } catch (e) { console.warn(TAG, "reload-guard", e); }
+    setTimeout(() => original.apply(browser, args), 100); // the browser has to know the new address first
+  };
+  if (original) browser.RestartJSContext = guarded;
+  return () => {
+    clearInterval(timer);
+    if (original && browser.RestartJSContext === guarded) browser.RestartJSContext = original;
+  };
+}
+
+// Fix 19 (temporary): the Big Picture library page showed up in the desktop window after leaving Big Picture.
+// Bug in Millennium: https://github.com/SteamClientHomebrew/Millennium/issues/1073. REMOVE this file once that is fixed there.
+// Its router keeps the original content of every page a plugin patches in one list (toReplace), by path only, for both modes.
+// So what was kept for Big Picture's /library was put into the desktop's /library. Here each mode gets a list of its own.
+function startRouterModes() {
+  let undo;
+  const install = () => {
+    const router = w.__ROUTER_HOOK_INSTANCE;
+    const original = router?.processList;
+    if (!original) return false; // not there yet
+    const shared = router.toReplace;
+    // a Millennium that works differently (such as the official fix) is left alone
+    const known = original.length === 5 && shared instanceof Map && [...shared.keys()].every((key) => typeof key === "string")
+      && router.Route && router.DesktopRoute && router.Route !== router.DesktopRoute;
+    if (!known) return true;
+
+    const lists = new Map([[router.Route, new Map()], [router.DesktopRoute, new Map()]]); // Big Picture, desktop
+    const separated = function (routeList, routes, patches, save, RouteComponent) {
+      const list = lists.get(RouteComponent);
+      if (!list) return original.apply(this, arguments);
+      // kept before this fix started: goes to the mode that patches that page
+      for (const [path, content] of shared) if (patches?.has(path)) { list.set(path, content); shared.delete(path); }
+      this.toReplace = list;
+      try {
+        return original.apply(this, arguments);
+      } finally {
+        this.toReplace = shared;
+      }
+    };
+    router.processList = separated;
+    undo = () => {
+      if (router.processList !== separated) return;
+      delete router.processList; // back to the one of its class
+      for (const list of lists.values()) for (const [path, content] of list) shared.set(path, content);
+    };
+    return true;
+  };
+
+  let timer;
+  if (!install()) timer = setInterval(() => { if (install()) clearInterval(timer); }, 250);
+  return () => { clearInterval(timer); undo?.(); };
+}
+
 // Fix 11: the UI scale of Big Picture's in-game overlay.
 // a) Changing the scale while a game runs left the in-game menu cut off. The overlay window takes the new scale, but Steam does not
 //    tell the menu views inside it (each a small browser of its own) when it happens while they are hidden. When the overlay's size,
@@ -2920,7 +2994,7 @@ const POPUP_FEATURES = [watchGlobalStats]; // every other pop-out window
 
 const watching = new Map(); // window instance -> { doc, stops: [] }
 let timer;
-let stopSync, stopPointer;
+let stopSync, stopPointer, stopReloadGuard, stopRouterModes;
 
 function attachWindows() {
   attach(steamWindows(), FEATURES);
@@ -2967,12 +3041,16 @@ function start() {
   }, 1000);
   stopSync = startGoldbergSync(); // once for the whole client, not per window
   stopPointer = startGamePointer();
+  stopReloadGuard = startReloadGuard();
+  stopRouterModes = startRouterModes();
 }
 
 function stop() {
   if (timer) clearInterval(timer);
   stopSync?.();
   stopPointer?.();
+  stopReloadGuard?.();
+  stopRouterModes?.();
   for (const entry of watching.values()) entry.stops.forEach((stop) => stop());
   watching.clear();
 }

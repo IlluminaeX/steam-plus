@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(path.join(here, "src", f), "utf8");
 const NAME = JSON.parse(fs.readFileSync(path.join(here, "plugin.json"), "utf8")).name;
 
 // Order matters: shared helpers first, features next, main.js last. A new feature file goes in the middle.
-const FILES = ["windows.js", "backend.js", "collection-labels.js", "url-bar.js", "settings-index.js", "settings-search.js", "bpm-return.js", "bpm-mouse-back.js", "bpm-settings-index.js", "bpm-settings-search.js", "bpm-search-button.js", "bpm-keyboard-width.js", "controller-battery.js", "collections-menu.js", "bpm-focus.js", "bpm-cursor.js", "game-pointer.js", "overlay-scale.js", "global-stats.js", "unlocker.js", "goldberg-sync.js", "settings-page.js", "moved.js", "main.js"];
+const FILES = ["windows.js", "backend.js", "collection-labels.js", "url-bar.js", "settings-index.js", "settings-search.js", "bpm-return.js", "bpm-mouse-back.js", "bpm-settings-index.js", "bpm-settings-search.js", "bpm-search-button.js", "bpm-keyboard-width.js", "controller-battery.js", "collections-menu.js", "bpm-focus.js", "bpm-cursor.js", "game-pointer.js", "reload-guard.js", "router-modes.js", "overlay-scale.js", "global-stats.js", "unlocker.js", "goldberg-sync.js", "settings-page.js", "moved.js", "main.js"];
 const WEBKIT_FILES = ["global-stats.js", "webkit.js"]; // Steam community pages
 
 function wrap(isClient, body) {
