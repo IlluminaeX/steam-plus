@@ -27,8 +27,8 @@ function SteamPlusSettings() {
     setSam(r.success ? "installed" : "missing");
   }
   // Millennium's ToggleField is Steam's old control with its own grey box, which themes leave alone: a switch in a normal row instead
-  const toggle = ({ label, description, ...rest }) => h(M.Field, { label, description, disabled: rest.disabled }, h(M.Toggle, rest));
-  return h(M.DialogControlsSection, null,
+  const toggle = ({ key, label, description, ...rest }) => h(M.Field, { key, label, description, disabled: rest.disabled }, h(M.Toggle, rest));
+  return h(React.Fragment, null, h(M.DialogControlsSection, null,
     toggle({ label: "Block Steam updates", description: "Steam stays on the version you have now. Works from the next time Steam starts. Turn it off again before you update Millennium: new Millennium versions need the newest Steam.", value: !!blocked, disabled: blocked === null, onChange: block }),
     toggle({ label: "Hide the mouse pointer in games", description: "Hides it when you use a controller in a game, and shows it again when you move the mouse. Games that draw their own pointer keep it.", value: settings.hideGamePointer, onChange: change("hideGamePointer") }),
     settings.hideGamePointer ? h(M.Field, { label: "Never hide the pointer in", description: "Pick a game to leave alone.", childrenContainerWidth: "fixed" },
@@ -39,7 +39,12 @@ function SteamPlusSettings() {
     h(M.Field, { label: "SamRewritten", description: "The free program that changes achievements. Both options above need it.", childrenContainerWidth: "min" },
       sam === "installed" ? "Installed" : h(M.DialogButton, { disabled: sam !== "missing", onClick: install }, sam === "busy" ? "Downloading..." : "Download (36 MB)")),
     error ? h("div", { style: { color: "#ff7a6b", padding: "10px 0" } }, error) : null,
-  );
+  ),
+  // downloads.js: its settings have their own keys, from when it was a separate plugin
+  h(M.DialogControlsSection, null,
+    h(M.DialogControlsSectionHeader, null, "Downloads"),
+    DOWNLOAD_OPTIONS.map((o) => toggle({ key: o.key, label: o.label, description: o.description, value: flag(o.key)(), onChange: (on) => { setFlag(o.key)(on); setSettings(readSettings()); } })),
+  ));
 }
 
 function settingsPage() {

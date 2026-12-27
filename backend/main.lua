@@ -105,6 +105,21 @@ end
 PointerTick = guarded(function() return reply(pointer_part().tick()) end)
 PointerStop = guarded(function() return reply(pointer and pointer.stop() or { success = true }) end)
 
+-- ===== Download progress on the taskbar (src/downloads.js) =====
+-- Loaded on first use. When it can't be loaded, that is remembered: the frontend asks again every few seconds during a download.
+local taskbar, taskbar_error
+SetTaskbarProgress = guarded(function(a)
+    if not taskbar and not taskbar_error then
+        local ok, result = pcall(dofile, fs.join(utils.get_backend_path(), "taskbar.lua"))
+        if ok then taskbar = result else
+            taskbar_error = tostring(result)
+            logger:error("taskbar: " .. taskbar_error)
+        end
+    end
+    if not taskbar then return fail(taskbar_error) end
+    return reply({ success = true, shown = taskbar.set_progress(tonumber(a.percent) or -1, a.paused == true) })
+end)
+
 -- ===== Block Steam updates (settings page) =====
 -- steam.cfg with "DisableDownloads=enable" sets the same switch inside steam.exe as the well-known BootStrapperInhibitAll line.
 -- Millennium shows a warning at every start for that one, but not for this one. Turning it off removes the file.
@@ -274,5 +289,8 @@ return {
         millennium.ready()
     end,
     on_frontend_loaded = function() end,
-    on_unload = function() if pointer then pcall(pointer.stop) end end,
+    on_unload = function()
+        if pointer then pcall(pointer.stop) end
+        if taskbar then pcall(taskbar.cleanup) end
+    end,
 }

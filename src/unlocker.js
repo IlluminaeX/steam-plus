@@ -19,9 +19,9 @@ const LOCK_ICON = padlock("M8 11V7a4 4 0 0 1 8 0v4");
 const UNLOCK_ICON = padlock("M8 11V6.5a4 4 0 0 1 7.8-1.3");
 const samLists = new Map(); // app id -> { items, promise, tries, retryAt }: a failed list is asked again at retryAt
 
-const samAsk = (title, text, ok) => new Promise((resolve) => {
+const samAsk = (title, text, ok, cancel) => new Promise((resolve) => {
   const M = w.MILLENNIUM_API;
-  M.showModal(w.SP_REACT.createElement(M.ConfirmModal, { strTitle: title, strDescription: text, strOKButtonText: ok, onOK: () => resolve(true), onCancel: () => resolve(false) }), samAskWindow(), { strTitle: title });
+  M.showModal(w.SP_REACT.createElement(M.ConfirmModal, { strTitle: title, strDescription: text, strOKButtonText: ok, strCancelButtonText: cancel, onOK: () => resolve(true), onCancel: () => resolve(false) }), samAskWindow(), { strTitle: title });
 });
 // the window the question belongs to: Big Picture when it is open, else the main window
 const samAskWindow = () => {

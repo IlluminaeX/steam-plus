@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
   "name": "steam-plus",
   "common_name": "Steam+",
-  "description": "Fixes for parts of Steam that don't work the way they should, plus a few extras: store address bar, Settings search, many Big Picture fixes, an achievement unlocker and an option to block Steam updates. Used to be called Functional Steam.",
+  "description": "Fixes for parts of Steam that don't work the way they should, plus a few extras: store address bar, Settings search, many Big Picture fixes, download queue tools, an achievement unlocker and an option to block Steam updates. Used to be called Functional Steam.",
   "author": "Dani",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "backendType": "lua"
 }

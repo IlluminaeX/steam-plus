@@ -7,7 +7,7 @@ const POPUP_FEATURES = [watchGlobalStats]; // every other pop-out window
 
 const watching = new Map(); // window instance -> { doc, stops: [] }
 let timer;
-let stopSync, stopPointer, stopReloadGuard, stopRouterModes;
+let stopSync, stopPointer, stopReloadGuard, stopRouterModes, stopDownloads;
 
 function attachWindows() {
   attach(steamWindows(), FEATURES);
@@ -56,6 +56,7 @@ function start() {
   stopPointer = startGamePointer();
   stopReloadGuard = startReloadGuard();
   stopRouterModes = startRouterModes();
+  try { stopDownloads = startDownloads(); } catch (e) { console.warn(TAG, "downloads", e); }
 }
 
 function stop() {
@@ -64,6 +65,7 @@ function stop() {
   stopPointer?.();
   stopReloadGuard?.();
   stopRouterModes?.();
+  stopDownloads?.();
   for (const entry of watching.values()) entry.stops.forEach((stop) => stop());
   watching.clear();
 }

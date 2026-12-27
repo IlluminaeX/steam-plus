@@ -2,7 +2,7 @@
 
 (Used to be called Functional Steam. See [Moving from Functional Steam](#moving-from-functional-steam).)
 
-A [Millennium](https://steambrew.app) plugin for Steam. One plugin, many small fixes for parts of Steam that don't work the way they should. Each fix is independent. It also has a few extras: an achievement unlocker and an option to block Steam updates.
+A [Millennium](https://steambrew.app) plugin for Steam. One plugin, many small fixes for parts of Steam that don't work the way they should. Each fix is independent. It also has a few extras: tools for the Downloads page, an achievement unlocker and an option to block Steam updates.
 
 ## Fixes
 
@@ -26,6 +26,7 @@ A [Millennium](https://steambrew.app) plugin for Steam. One plugin, many small f
 
 - **Lock and unlock achievements:** buttons on a game's achievements page for one achievement or all of them, plus reset, stats editing, backup and restore. With a controller, press X / square on an achievement. This uses [SamRewritten](https://github.com/PaulCombal/SamRewritten), a separate free program (GPLv3) that Steam+ downloads when you ask for it, about 36 MB. Changing achievements is at your own risk; some games and sites frown on it.
 - **Goldberg achievements:** achievements you earn, or already earned, in a game that runs through the Goldberg emulator are unlocked in Steam too. Only for games on your account. Needs SamRewritten.
+- **Downloads:** a Download All button, automatic queueing of Scheduled and Unscheduled games, trash buttons that cancel a download (an update is only cancelled, the game stays installed), queue totals (size left and time) with a disk-space warning, sorting by smallest first, a right-click menu on the downloads bar at the bottom, and the download progress on Steam's taskbar button (can be switched off in the settings). All of it works with a controller in Big Picture. This was the separate Download Tools plugin; see [Moving from Download Tools](#moving-from-download-tools).
 - **Block Steam updates:** off by default. Steam keeps its current version from the next start on. It makes a `steam.cfg` file that doesn't trigger Millennium's warning, and turning it off removes the file again. Turn it off before you update Millennium.
 
 You find the settings under Steam+ in Millennium's plugin settings.
@@ -40,6 +41,10 @@ You find the settings under Steam+ in Millennium's plugin settings.
 
 1. Install Steam+ as above and enable it. It turns the old Functional Steam plugin off by itself, so nothing runs twice.
 2. Delete the old folder `plugins\functional-steam` when you like. Nothing in it is needed; it had no settings.
+
+## Moving from Download Tools
+
+Its features are part of Steam+ now and your settings carry over. While both are enabled, Steam+ stops the separate plugin at every start, so nothing runs twice. Turn Download Tools off in Millennium's plugin list, and delete its folder when you like.
 
 ## Build from source
 
